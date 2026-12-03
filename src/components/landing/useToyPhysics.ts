@@ -35,10 +35,15 @@ export function useToyPhysics(
     let cancelled = false;
     let stopScene: (() => void) | undefined;
 
-    import('./toy-scene').then(({ startToyScene }) => {
-      if (cancelled) return;
-      stopScene = startToyScene(container);
-    });
+    import('./toy-scene').then(
+      ({ startToyScene }) => {
+        if (cancelled) return;
+        stopScene = startToyScene(container);
+      },
+      () => {
+        // 장식용 효과라 청크를 받지 못해도 제목과 버튼은 그대로 쓸 수 있습니다. 장난감 없이 둡니다.
+      }
+    );
 
     return () => {
       cancelled = true;
