@@ -11,6 +11,7 @@ import { useBoardList } from '@/services/board/useBoard';
 import { useUser } from '@/services/auth/useUser';
 import { formatTimeSince } from '@/libs/format-date';
 import { getErrorMessage } from '@/libs/error-message';
+import { POST_IMAGE_FALLBACK } from '@/libs/image-utils';
 
 export default function BoardContents() {
   const { user } = useUser();
@@ -43,7 +44,7 @@ export default function BoardContents() {
               >
                 <div className="relative h-32 w-44 shrink-0 overflow-hidden rounded-md">
                   <Image
-                    src={post.image_url || '/images/도담덕로고.png'}
+                    src={post.image_url || POST_IMAGE_FALLBACK}
                     alt={post.title}
                     fill
                     className="object-cover"

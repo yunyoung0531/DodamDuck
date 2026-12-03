@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useIncrementSharingViewCount } from '@/services/sharing/useSharing';
+import { POST_IMAGE_FALLBACK } from '@/libs/image-utils';
 import type { SharingPost } from '@/services/sharing/sharing.types';
 
 interface MyShopPostGridProps {
@@ -31,7 +32,7 @@ export function MyShopPostGrid({ posts, renderAction }: MyShopPostGridProps) {
 
             <div className="relative aspect-square overflow-hidden rounded-md">
               <Image
-                src={post.image_url || '/images/도담덕로고.png'}
+                src={post.image_url || POST_IMAGE_FALLBACK}
                 alt={post.title}
                 fill
                 className="object-cover"

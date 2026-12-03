@@ -18,6 +18,7 @@ import { LoadingButton } from '@/components/common/LoadingButton';
 import { LoadingState } from '@/components/common/LoadingState';
 import { ErrorState } from '@/components/common/ErrorState';
 import { getErrorMessage, isNotFoundError } from '@/libs/error-message';
+import { POST_IMAGE_FALLBACK } from '@/libs/image-utils';
 import { CommentSection } from '@/components/common/CommentSection';
 import { PostAuthor } from '@/components/common/PostAuthor';
 import { DeletePostButton } from '@/components/common/DeletePostButton';
@@ -101,7 +102,7 @@ export default function SharingDetailContents() {
               <div className="flex flex-col gap-4 md:w-1/2">
                 <div className="relative aspect-square overflow-hidden rounded-md">
                   <Image
-                    src={post.image_url || '/images/도담덕로고.png'}
+                    src={post.image_url || POST_IMAGE_FALLBACK}
                     alt={post.title}
                     fill
                     className="object-cover"

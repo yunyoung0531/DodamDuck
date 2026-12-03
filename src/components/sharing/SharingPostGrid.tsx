@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { LikeButton } from '@/components/common/LikeButton';
 import { formatTimeSince } from '@/libs/format-date';
+import { POST_IMAGE_FALLBACK } from '@/libs/image-utils';
 import type { SharingPost } from '@/services/sharing/sharing.types';
 
 function SharingPostCard({ post }: { post: SharingPost }) {
@@ -18,7 +19,7 @@ function SharingPostCard({ post }: { post: SharingPost }) {
 
       <div className="relative h-48">
         <Image
-          src={post.image_url || '/images/도담덕로고.png'}
+          src={post.image_url || POST_IMAGE_FALLBACK}
           alt={post.title}
           fill
           className="object-cover"
