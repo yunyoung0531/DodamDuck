@@ -36,7 +36,7 @@ export function MyShopPostGrid({ posts, renderAction }: MyShopPostGridProps) {
                 alt={post.title}
                 fill
                 className="object-cover"
-                unoptimized
+                sizes="(min-width: 896px) 224px, (min-width: 768px) 25vw, (min-width: 640px) 33vw, 50vw"
               />
             </div>
             {action ? (

@@ -106,7 +106,7 @@ export default function SharingDetailContents() {
                     alt={post.title}
                     fill
                     className="object-cover"
-                    unoptimized
+                    sizes="(min-width: 896px) 448px, (min-width: 768px) 50vw, 100vw"
                   />
                 </div>
 

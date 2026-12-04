@@ -48,7 +48,7 @@ export default function BoardContents() {
                     alt={post.title}
                     fill
                     className="object-cover"
-                    unoptimized
+                    sizes="176px"
                   />
                 </div>
                 <div className="flex flex-1 flex-col gap-2">

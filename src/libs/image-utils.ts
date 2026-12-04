@@ -1,6 +1,6 @@
 export const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
-/** 이미지 없는 글의 썸네일. 최적화 없이 원본 그대로 내려가는 자리라 3MB인 로고 원본 대신 줄인 파일을 씁니다. */
+/** 이미지 없는 글의 썸네일 */
 export const POST_IMAGE_FALLBACK = '/images/post-fallback.webp';
 
 export type ImageMime =
