@@ -23,7 +23,7 @@ function SharingPostCard({ post }: { post: SharingPost }) {
           alt={post.title}
           fill
           className="object-cover"
-          unoptimized
+          sizes="(min-width: 1152px) 288px, (min-width: 768px) 25vw, (min-width: 640px) 33vw, 100vw"
         />
       </div>
 
