@@ -5,10 +5,16 @@ import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { LikeButton } from '@/components/common/LikeButton';
 import { formatTimeSince } from '@/libs/format-date';
-import { POST_IMAGE_FALLBACK } from '@/libs/image-utils';
+import { EAGER_THUMBNAIL_COUNT, POST_IMAGE_FALLBACK } from '@/libs/image-utils';
 import type { SharingPost } from '@/services/sharing/sharing.types';
 
-function SharingPostCard({ post }: { post: SharingPost }) {
+function SharingPostCard({
+  post,
+  isEager,
+}: {
+  post: SharingPost;
+  isEager: boolean;
+}) {
   return (
     <div className="relative isolate overflow-hidden rounded-lg border bg-card transition-all hover:-translate-y-1 hover:shadow-lg">
       <Link
@@ -24,6 +30,7 @@ function SharingPostCard({ post }: { post: SharingPost }) {
           fill
           className="object-cover"
           sizes="(min-width: 1152px) 288px, (min-width: 768px) 25vw, (min-width: 640px) 33vw, 100vw"
+          loading={isEager ? 'eager' : 'lazy'}
         />
       </div>
 
@@ -68,8 +75,12 @@ function SharingPostCard({ post }: { post: SharingPost }) {
 export function SharingPostGrid({ posts }: { posts: SharingPost[] }) {
   return (
     <div className="xs:grid-cols-2 grid grid-cols-1 gap-6 sm:grid-cols-3 md:grid-cols-4">
-      {posts.map((post) => (
-        <SharingPostCard key={post.id} post={post} />
+      {posts.map((post, index) => (
+        <SharingPostCard
+          key={post.id}
+          post={post}
+          isEager={index < EAGER_THUMBNAIL_COUNT}
+        />
       ))}
     </div>
   );
