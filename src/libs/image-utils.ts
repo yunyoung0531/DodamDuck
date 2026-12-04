@@ -1,7 +1,9 @@
 export const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
-/** 이미지 없는 글의 썸네일 */
 export const POST_IMAGE_FALLBACK = '/images/post-fallback.webp';
+
+/** 지연 로드 이미지는 CSS가 도착한 뒤에야 요청되어 느린 망에서 첫 화면의 사진이 늦게 뜹니다. 데스크톱 첫 줄인 4장만 바로 받습니다. */
+export const EAGER_THUMBNAIL_COUNT = 4;
 
 export type ImageMime =
   'image/jpeg' | 'image/png' | 'image/gif' | 'image/webp' | 'image/heic';
