@@ -11,7 +11,7 @@ import { useBoardList } from '@/services/board/useBoard';
 import { useUser } from '@/services/auth/useUser';
 import { formatTimeSince } from '@/libs/format-date';
 import { getErrorMessage } from '@/libs/error-message';
-import { POST_IMAGE_FALLBACK } from '@/libs/image-utils';
+import { EAGER_THUMBNAIL_COUNT, POST_IMAGE_FALLBACK } from '@/libs/image-utils';
 
 export default function BoardContents() {
   const { user } = useUser();
@@ -36,7 +36,7 @@ export default function BoardContents() {
 
         {posts && posts.length > 0 && (
           <div className="flex flex-col gap-4">
-            {posts.map((post) => (
+            {posts.map((post, index) => (
               <Link
                 key={post.id}
                 href={`/board/${post.id}`}
@@ -49,6 +49,7 @@ export default function BoardContents() {
                     fill
                     className="object-cover"
                     sizes="176px"
+                    loading={index < EAGER_THUMBNAIL_COUNT ? 'eager' : 'lazy'}
                   />
                 </div>
                 <div className="flex flex-1 flex-col gap-2">
