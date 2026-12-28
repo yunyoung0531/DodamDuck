@@ -191,6 +191,8 @@ if (existing) {
       baseBranch,
       '--head',
       pr.branch,
+      '--assignee',
+      '@me',
       '--title',
       title,
       '--body-file',
