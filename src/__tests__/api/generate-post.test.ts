@@ -28,6 +28,7 @@ vi.mock('@/libs/supabase/server', () => ({
 }));
 
 const { POST } = await import('@/app/api/ai/generate-post/route');
+const { MODEL_TIMEOUT_MS } = await import('@/services/ai/generate-post-core');
 
 /** 실제 모델이 마크다운 펜스로 감싸 보내오는 형태 */
 const FENCED_RESPONSE = `\`\`\`json
@@ -52,6 +53,9 @@ const INVALID_KEY_401 = 'No auth credentials found';
 /** 계정 단위 일일 한도 (모델을 바꿔도 소용없음) */
 const DAILY_QUOTA_429 =
   'Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000 free model requests per day';
+
+/** 응답이 끝나지 않아 시간제한에 걸린 경우 */
+const TIMEOUT_ERROR = 'The operation was aborted due to timeout';
 
 function buildRequest(
   body: unknown = {
@@ -147,6 +151,20 @@ describe('POST /api/ai/generate-post', () => {
     expect(response.status).toBe(200);
     expect(body.data.title).toBe('레고 듀플로 기차 세트');
     expect(generateTextMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('응답이 끝나지 않는 모델은 시간제한으로 끊고 다음 모델로 폴백한다', async () => {
+    generateTextMock
+      .mockRejectedValueOnce(new Error(TIMEOUT_ERROR))
+      .mockResolvedValueOnce({ text: FENCED_RESPONSE });
+
+    const response = await POST(buildRequest());
+
+    expect(response.status).toBe(200);
+    expect(generateTextMock).toHaveBeenCalledTimes(2);
+    expect(generateTextMock).toHaveBeenCalledWith(
+      expect.objectContaining({ timeout: MODEL_TIMEOUT_MS })
+    );
   });
 
   it('스키마에 어긋난 응답이 오면 같은 모델로 재시도한다', async () => {

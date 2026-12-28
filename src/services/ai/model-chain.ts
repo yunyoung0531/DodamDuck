@@ -4,8 +4,7 @@
  * 순서는 실측 기준입니다 (2026-09-20):
  *   - gemma-4-31b       한국어 품질과 속도(약 4초) 모두 최고. 다만 공유 풀 429가 잦습니다.
  *   - gemma-4-26b-a4b   약 6초. 31b가 429일 때 살아있는 경우가 많습니다.
- *   - dots-3-note-preview  2026-09-26 자동 교체 PR(#47)로 들어옴. 원래 자리는 ling-3.0-flash-vl
- *                          (약 12초, 한국어 자연스럽고 카테고리 준수)였는데 공급자가 내려서 교체됐습니다.
+ *   - particle-1        약 22~24초(2026-12-28 실측). 느리지만 한국어가 자연스럽습니다. 429가 잦습니다.
  * 품질 좋은 모델일수록 공유 풀이 붐벼 429가 잦으므로
  * "빠르고 잘하는 모델 먼저, 살아있을 확률 높은 모델 나중" 순서입니다.
  * 유료 전환 시에는 'google/gemma-4-26b-a4b-it'를 맨 앞에 추가하면 됩니다.
@@ -21,7 +20,7 @@
 export const AI_MODEL_CHAIN = [
   'google/gemma-4-31b-it:free',
   'google/gemma-4-26b-a4b-it:free',
-  'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
+  'particle-ai/particle-1:free',
 ] as const;
 
 /**
@@ -38,6 +37,8 @@ export const AI_MODEL_DENYLIST: Record<string, string> = {
     '403 — agentic harness 전용 (추정, small과 동일 계열)',
   'nex-agi/nex-n2.5-mini:free':
     '400 — 이미지 요청 형식을 받지 않음 (2026-09-20)',
+  'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free':
+    '응답이 끝나지 않음, 90초 대기해도 무응답 (2026-12-28)',
   'nvidia/nemotron-3.5-content-safety:free':
     '안전성 분류 전용 모델 — 글쓰기 용도 아님',
 };

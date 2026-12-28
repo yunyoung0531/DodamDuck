@@ -38,6 +38,12 @@ const ATTEMPTS_PER_MODEL = 2;
 const MAX_TOTAL_ATTEMPTS = 4;
 
 /**
+ * 호출 1회의 시간제한. 오류도 없이 응답이 끝나지 않는 모델이 체인 전체를 붙잡지 않게 합니다.
+ * 체인에서 가장 느린 모델의 정상 응답이 22~24초라, 그 두 배 가까이 여유를 둔 값입니다.
+ */
+export const MODEL_TIMEOUT_MS = 45_000;
+
+/**
  * 시도 1회가 실패한 이유. 대응이 전부 다르므로 문자열을 다시 정규식으로
  * 훑지 않고 분류 결과를 그대로 들고 다닙니다.
  *
@@ -194,6 +200,7 @@ export async function runModelAttempt(
     const { text } = await generateText({
       model,
       maxRetries: 0, // 체인이 재시도를 관리하므로 SDK 재시도는 끈다
+      timeout: MODEL_TIMEOUT_MS,
       messages: [
         {
           role: 'user',

@@ -48,7 +48,7 @@ Route Handler는 HTTP만 다룬다 — 인증, 페이로드 검증, 실패 종�
 | `format` | `스키마 불일치: ...` | 응답은 왔는데 JSON/스키마가 어긋남 | **같은 모델 재시도** |
 | `rate-limited` | `is temporarily rate-limited upstream` | 공급자 공유 풀 혼잡 (모델 단위) | 다음 모델 |
 | `unavailable` | `No endpoints found for ...` (404)<br>`only available on agentic harnesses` (403) | 그 모델이 더 이상 서비스되지 않음 | 다음 모델, **예산 미소모** |
-| `api-error` | 그 외 | 알 수 없는 호출 실패 | 다음 모델 |
+| `api-error` | 그 외<br>`aborted due to timeout` (시간제한 초과) | 알 수 없는 호출 실패 | 다음 모델 |
 | `daily-quota` | `free-models-per-day` | 계정 단위 일일 한도 | **즉시 중단** |
 | `invalid-key` | `No auth credentials found` (401) | 키 문제 | **즉시 중단** |
 
@@ -57,6 +57,12 @@ Route Handler는 HTTP만 다룬다 — 인증, 페이로드 검증, 실패 종�
 무료 티어는 **계정 단위로 하루 50회**(크레딧 $10 충전 시 1000회)다. 체인을 끝까지 도는 것만으로 하루 예산의 12%가 날아가므로 `MAX_TOTAL_ATTEMPTS = 4`로 묶는다.
 
 단, **`unavailable`은 예산을 쓰지 않는다.** 생성이 일어나지 않은 호출이기 때문이고, 더 중요하게는 죽은 모델이 살아있는 폴백의 몫까지 잡아먹으면 안 되기 때문이다. (→ [실제 장애](#실제-장애-2026-09-20) 참고)
+
+### 시간제한
+
+호출 1회는 `MODEL_TIMEOUT_MS`(45초)에서 끊고 다음 모델로 넘어간다. 2026-12-24부터 nemotron이 오류도 없이 응답을 끝내지 않아 점검이 매일 240초를 기다리다 실패했다. 제한이 없으면 운영에서도 사용자가 안내 없이 계속 기다린다.
+
+체인에서 가장 느린 `particle-1`의 정상 응답이 22~24초이므로 30초 아래로 줄이지 않는다.
 
 ### 사용자에게 나가는 응답
 
@@ -180,6 +186,18 @@ pnpm smoke:ai-models             # 바뀐 체인으로 실제 생성 확인
 | `google/gemma-4-31b-it:free` | ~4초 | 최상 | 429가 가장 잦음 |
 | `google/gemma-4-26b-a4b-it:free` | ~6초 | 좋음 | 31b가 막혔을 때 대체로 살아있음 |
 | `inclusionai/ling-3.0-flash-vl:free` | ~12초 | 좋음 | 느리지만 카테고리를 잘 지킴. **2026-09-26 공급자가 내려 `dots-studio/dots-3-note-preview:free`로 자동 교체됨(PR #47)** |
+
+### 2026-12-28 실측
+
+nemotron을 교체하면서 무료 vision 모델 5개를 모두 호출했다.
+
+| 모델 | 결과 | 비고 |
+|------|------|------|
+| `google/gemma-4-31b-it:free` | 약 8초 | 2회 중 1회 429 |
+| `google/gemma-4-26b-a4b-it:free` | 약 7초 | 2회 중 1회 429 |
+| `particle-ai/particle-1:free` | 약 22~24초 | 7회 중 5회 429. nemotron 자리에 넣음 |
+| `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free` | 90초 무응답 | 체인에서 빼고 거부 목록에 추가 |
+| `nvidia/nemotron-3.5-super-vl:free` | 오류 | `content safety screening is temporarily unavailable` |
 
 확인했으나 쓰지 않은 모델:
 
